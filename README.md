@@ -76,3 +76,18 @@ Dependabot checks GitHub Packages weekly. Add `GH_PACKAGES_READ_TOKEN` as a Depe
 ## Independent deployment
 
 The template only contains the site application and deployment workflow. Cloudflare resources and secrets are created separately in each church account. The deploy workflow is manual by default, so creating a repository from this template does not publish a site.
+
+## Optional Board Mail notification
+
+The starter includes an opt-in English HTML/plain-text adapter at
+`src/worker/boardNotification.js`. Only wire it into an existing validated
+enquiry or Board Mail workflow. The starter does not add mail routes or grant
+sign-in access.
+
+Pass your church's name, HTTPS origin, sign-in path, and optional screenshots
+from its own `public/` directory. Use a unique Content-ID per image, pass
+`env.ASSETS`, and spread the result into the existing Cloudflare email
+binding's send object, with the church's verified sender and recipient.
+Failed image loads leave direct links in both email formats. For Brevo v3,
+use the Core renderer with hosted images and the provider's normal attachment
+field instead of Cloudflare inline Content-IDs.
