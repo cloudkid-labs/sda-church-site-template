@@ -1,6 +1,7 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildBoardNotification } from '../src/worker/boardNotification.js';
+import { BOARD_MAIL_LOGIN_GUIDE, buildBoardNotification } from '../src/worker/boardNotification.js';
 
 const site = {
   origin: 'https://church.example',
@@ -21,4 +22,18 @@ test('embeds local images only when fetched, keeping plain links either way', as
   assert.equal(fallback.attachments, undefined);
   assert.doesNotMatch(fallback.html, /src="cid:/);
   assert.match(fallback.text, /https:\/\/church\.example\/sign-in\.png/);
+});
+
+
+test('bundled desktop and two mobile images can all be embedded', async () => {
+  const guide = { ...site, screenshots: BOARD_MAIL_LOGIN_GUIDE };
+  const message = await buildBoardNotification(guide, enquiry, { async fetch(request) {
+    const png = await readFile(new URL(`../public${new URL(request.url).pathname}`, import.meta.url));
+    return new Response(png, { headers: { 'content-type': 'image/png' } });
+  } });
+  assert.equal(message.attachments.length, 3);
+  for (const { path, contentId } of BOARD_MAIL_LOGIN_GUIDE) {
+    assert.ok(message.html.includes(`src="cid:${contentId}"`));
+    assert.ok(message.text.includes(`https://church.example${path}`));
+  }
 });

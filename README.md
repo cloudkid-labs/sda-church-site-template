@@ -84,8 +84,12 @@ The starter includes an opt-in English HTML/plain-text adapter at
 enquiry or Board Mail workflow. The starter does not add mail routes or grant
 sign-in access.
 
-Pass your church's name, HTTPS origin, sign-in path, and optional screenshots
-from its own `public/` directory. Use a unique Content-ID per image, pass
+Pass your church's name, HTTPS origin, and sign-in path. The
+`BOARD_MAIL_LOGIN_GUIDE` export supplies the three included, church-neutral
+illustrations under `public/images/login/`: desktop sign-in, opening the
+mobile menu, and signing in from that menu. Pass it as `site.screenshots`
+on sites with a matching sign-in flow, or supply your own local images.
+Use a unique Content-ID per image, pass
 `env.ASSETS`, and spread the result into the existing Cloudflare email
 binding's send object, with the church's verified sender and recipient.
 Failed image loads leave direct links in both email formats. For Brevo v3,
