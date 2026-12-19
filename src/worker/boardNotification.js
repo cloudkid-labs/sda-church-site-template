@@ -1,9 +1,9 @@
 import { boardNotificationUrl, renderBoardNotification } from '@cloudkid-labs/sda-church-site-core/board-notification';
 
 export const BOARD_MAIL_LOGIN_GUIDE = [
-  { label: 'Desktop: select Sign in', path: '/images/login/board-mail-login-desktop.png', contentId: 'board-mail-login-desktop' },
-  { label: 'Mobile, step 1: open the menu', path: '/images/login/board-mail-login-mobile-menu.png', contentId: 'board-mail-login-mobile-menu' },
-  { label: 'Mobile, step 2: select Sign in', path: '/images/login/board-mail-login-mobile-sign-in.png', contentId: 'board-mail-login-mobile-sign-in' },
+  { label: 'Step 1: Open the menu on mobile', path: '/images/login/board-mail-sign-in-1-open-menu.png', contentId: 'board-mail-sign-in-1-open-menu' },
+  { label: 'Step 2: Select Sign in (Teken in)', path: '/images/login/board-mail-sign-in-2-select-sign-in.png', contentId: 'board-mail-sign-in-2-select-sign-in' },
+  { label: 'Step 3: Select Continue with Google', path: '/images/login/board-mail-sign-in-3-continue-with-google.png', contentId: 'board-mail-sign-in-3-continue-with-google' },
 ];
 
 /**

@@ -85,10 +85,11 @@ enquiry or Board Mail workflow. The starter does not add mail routes or grant
 sign-in access.
 
 Pass your church's name, HTTPS origin, and sign-in path. The
-`BOARD_MAIL_LOGIN_GUIDE` export supplies the three included, church-neutral
-illustrations under `public/images/login/`: desktop sign-in, opening the
-mobile menu, and signing in from that menu. Pass it as `site.screenshots`
-on sites with a matching sign-in flow, or supply your own local images.
+`BOARD_MAIL_LOGIN_GUIDE` export supplies three example screenshots from the
+Struisbaai site under `public/images/login/`: open the mobile menu, select
+Sign in (Teken in), then select Continue with Google. Pass it as
+`site.screenshots` on sites with the same sign-in flow, or supply your own
+local images if the controls differ. On desktop, skip opening the mobile menu.
 Use a unique Content-ID per image, pass
 `env.ASSETS`, and spread the result into the existing Cloudflare email
 binding's send object, with the church's verified sender and recipient.
