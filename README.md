@@ -93,5 +93,5 @@ Use a unique Content-ID per image, pass
 `env.ASSETS`, and spread the result into the existing Cloudflare email
 binding's send object, with the church's verified sender and recipient.
 Failed image loads leave direct links in both email formats. For Brevo v3,
-use the Core renderer with hosted images and the provider's normal attachment
-field instead of Cloudflare inline Content-IDs.
+use the Core renderer with hosted images rather than a Cloudflare Content-ID.
+Do not attach separate copies of guides already displayed in the email.
