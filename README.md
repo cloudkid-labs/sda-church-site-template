@@ -79,20 +79,23 @@ The template only contains the site application and deployment workflow. Cloudfl
 
 ## Optional Board Mail notification
 
-The starter includes an opt-in English HTML/plain-text adapter at
-`src/worker/boardNotification.js`. Only wire it into an existing validated
-enquiry or Board Mail workflow. The starter does not add mail routes or grant
-sign-in access.
+Use `await buildBoardNotification(site, enquiry)` from
+`src/worker/boardNotification.js` in a validated enquiry or Board Mail handler.
+It returns an English subject, a plain-text fallback, and responsive HTML
+with the SDA beige and navy palette. The visitor's original message appears
+in a dedicated beige panel. The adapter does not create a mail route, set
+recipients, or grant sign-in access.
 
-Pass your church's name, HTTPS origin, and sign-in path. The
-`BOARD_MAIL_LOGIN_GUIDE` export supplies three example screenshots from the
-Struisbaai site under `public/images/login/`: open the mobile menu, select
-Sign in (Teken in), then select Continue with Google. Pass it as
-`site.screenshots` on sites with the same sign-in flow, or supply your own
-local images if the controls differ. On desktop, skip opening the mobile menu.
-Use a unique Content-ID per image, pass
-`env.ASSETS`, and spread the result into the existing Cloudflare email
-binding's send object, with the church's verified sender and recipient.
-Failed image loads leave direct links in both email formats. For Brevo v3,
-use the Core renderer with hosted images rather than a Cloudflare Content-ID.
-Do not attach separate copies of guides already displayed in the email.
+Pass your church's name and HTTPS origin, with an optional email, address,
+and sign-in path (default: `/login`). The default `BOARD_MAIL_LOGIN_GUIDE`
+uses the three bundled screenshots from the Struisbaai site under
+`public/images/login/`: open the mobile menu, select Sign in (Teken in),
+then select Continue with Google. On desktop, skip opening the mobile menu.
+Pass your own `site.screenshots` for different controls or an empty array to
+omit the guide. Images and sign-in links always use your own site origin.
+
+For Cloudflare Email, pass the returned `subject`, `text`, and `html`
+with your configured sender and recipient. For Brevo, map `text` to
+`textContent` and `html` to `htmlContent`. The email uses hosted images,
+not inline MIME parts or separate files; the guide links remain usable if
+an email client blocks remote images.
