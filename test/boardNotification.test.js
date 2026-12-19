@@ -25,13 +25,17 @@ test('embeds local images only when fetched, keeping plain links either way', as
 });
 
 
-test('bundled desktop and two mobile images can all be embedded', async () => {
+test('embeds the three bundled sign-in steps in order', async () => {
   const guide = { ...site, screenshots: BOARD_MAIL_LOGIN_GUIDE };
   const message = await buildBoardNotification(guide, enquiry, { async fetch(request) {
     const png = await readFile(new URL(`../public${new URL(request.url).pathname}`, import.meta.url));
     return new Response(png, { headers: { 'content-type': 'image/png' } });
   } });
-  assert.equal(message.attachments.length, 3);
+  assert.deepEqual(message.attachments.map(({ filename }) => filename), [
+    'board-mail-sign-in-1-open-menu.png',
+    'board-mail-sign-in-2-select-sign-in.png',
+    'board-mail-sign-in-3-continue-with-google.png',
+  ]);
   for (const { path, contentId } of BOARD_MAIL_LOGIN_GUIDE) {
     assert.ok(message.html.includes(`src="cid:${contentId}"`));
     assert.ok(message.text.includes(`https://church.example${path}`));
