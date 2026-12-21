@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CmsPage, createEmptyCmsPage, localize, validateCmsPage } from '@cloudkid-labs/sda-church-site-core';
+import { CmsPage, createEmptyCmsPage, isVisible, localize, validateCmsPage } from '@cloudkid-labs/sda-church-site-core';
 import { ChurchLanguageSwitcher, ChurchLocaleProvider, useChurchLocale } from '@cloudkid-labs/sda-church-site-core/locale';
 import { DEFAULT_PAGES } from '../data/default-pages.js';
 import { site } from '../site-config.js';
+import { HomePhotoGalleries } from './HomePhotoGalleries.jsx';
 
 const h = React.createElement;
 
@@ -48,7 +49,9 @@ function ChurchAppContent({ initialPages, initialSlug, initialLoaded, forceAdmin
 
   return h(React.Fragment, null,
     h(ChurchLanguageSwitcher, { site, className: 'template-language' }),
-    h(CmsPage, { site: configuredSite, page, locale, currentPath: `${routeSlug === 'home' ? '' : `/${routeSlug}`}/` }),
+    h(CmsPage, { site: configuredSite, page, locale, currentPath: `${routeSlug === 'home' ? '' : `/${routeSlug}`}/` },
+      routeSlug === 'home' && isVisible(site, 'home.photo-galleries') && h(HomePhotoGalleries, { locale }),
+    ),
   );
 }
 
