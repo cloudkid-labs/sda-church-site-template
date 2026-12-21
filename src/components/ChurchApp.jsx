@@ -4,14 +4,17 @@ import { ChurchLanguageSwitcher, ChurchLocaleProvider, useChurchLocale } from '@
 import { DEFAULT_PAGES } from '../data/default-pages.js';
 import { site } from '../site-config.js';
 import { HomePhotoGalleries } from './HomePhotoGalleries.jsx';
+import { GalleryScreen } from './GalleryScreen.jsx';
+import { CmsGalleries } from './CmsGalleries';
+import { homeGalleries } from '../data/home-galleries.js';
 
 const h = React.createElement;
 
-export function ChurchApp({ initialPages = DEFAULT_PAGES, initialSlug = 'home', initialLoaded = false, forceAdmin = false }) {
-  return h(ChurchLocaleProvider, { site }, h(ChurchAppContent, { initialPages, initialSlug, initialLoaded, forceAdmin }));
+export function ChurchApp({ initialPages = DEFAULT_PAGES, initialSlug = 'home', initialLoaded = false, forceAdmin = false, publishedGalleries = [], galleryPayload }) {
+  return h(ChurchLocaleProvider, { site }, h(ChurchAppContent, { initialPages, initialSlug, initialLoaded, forceAdmin, publishedGalleries, galleryPayload }));
 }
 
-function ChurchAppContent({ initialPages, initialSlug, initialLoaded, forceAdmin }) {
+function ChurchAppContent({ initialPages, initialSlug, initialLoaded, forceAdmin, publishedGalleries, galleryPayload }) {
   const { locale, setLocale } = useChurchLocale();
   const [pages, setPages] = useState(initialPages);
   const [loaded, setLoaded] = useState(initialLoaded);
@@ -31,10 +34,10 @@ function ChurchAppContent({ initialPages, initialSlug, initialLoaded, forceAdmin
 
   useEffect(() => { void reload(); }, []);
   useEffect(() => {
-    if (forceAdmin) return;
+    if (forceAdmin || galleryPayload) return;
     const route = window.location.pathname.split('/').filter(Boolean)[0] ?? 'home';
     setRouteSlug(route);
-  }, [forceAdmin, initialSlug]);
+  }, [forceAdmin, initialSlug, galleryPayload]);
   const configuredSite = useMemo(() => ({ ...site, pages: pages.map((item) => ({
     slug: item.slug === 'home' ? '' : item.slug,
     home: item.slug === 'home',
@@ -43,14 +46,18 @@ function ChurchAppContent({ initialPages, initialSlug, initialLoaded, forceAdmin
     navigation: item.slug !== 'home',
   })) }), [pages]);
   const page = pages.find((candidate) => candidate.slug === routeSlug && candidate.enabled !== false);
-  if (forceAdmin) return h(CmsEditor, { pages, locale, setLocale, reload, loaded });
+  if (forceAdmin) return h(React.Fragment, null,
+    h(CmsEditor, { pages, locale, setLocale, reload, loaded }),
+    homeGalleries.managed && h('div', { className: 'cms-editor template-media-cms' }, h(CmsGalleries)),
+  );
+  if (galleryPayload) return h(GalleryScreen, { locale, payload: galleryPayload });
   if (!loaded && !page) return h('main', { className: 'template-loading' }, 'Loading…');
   if (!page) return h('main', { className: 'template-loading' }, h('h1', null, locale === 'af' ? 'Bladsy nie gevind nie' : 'Page not found'));
 
   return h(React.Fragment, null,
     h(ChurchLanguageSwitcher, { site, className: 'template-language' }),
     h(CmsPage, { site: configuredSite, page, locale, currentPath: `${routeSlug === 'home' ? '' : `/${routeSlug}`}/` },
-      routeSlug === 'home' && isVisible(site, 'home.photo-galleries') && h(HomePhotoGalleries, { locale }),
+      routeSlug === 'home' && isVisible(site, 'home.photo-galleries') && h(HomePhotoGalleries, { locale, published: publishedGalleries }),
     ),
   );
 }

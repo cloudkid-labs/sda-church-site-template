@@ -28,3 +28,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
           PUBLIC_INDEXABLE: 'false'
+      - name: Validate Worker bundle
+        run: npx wrangler deploy --dry-run --outdir /tmp/sda-template-worker
+        env:
+          WRANGLER_SEND_METRICS: 'false'

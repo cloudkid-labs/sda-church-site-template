@@ -3,14 +3,19 @@ import { localize } from '@cloudkid-labs/sda-church-site-core';
 import { PagedGalleryGrid } from '@cloudkid-labs/sda-church-site-core/gallery';
 import { homeGalleries } from '../data/home-galleries.js';
 import { site } from '../site-config.js';
+import { galleryPhotoUrl } from '../lib/gallery';
 
 const copy = {
   af: { browse: 'Fotogalerye', empty: 'Daar is nog geen fotogalerye nie.', loadMore: 'Laai meer', allGalleries: 'Alle galerye' },
   en: { browse: 'Photo galleries', empty: 'There are no photo galleries yet.', loadMore: 'Load More', allGalleries: 'All Galleries' },
 };
 
-export function HomePhotoGalleries({ locale }) {
-  const { archiveHref, albums } = homeGalleries;
+export function HomePhotoGalleries({ locale, published = [] }) {
+  const { managed } = homeGalleries;
+  const archiveHref = managed ? '/gallery/' : homeGalleries.archiveHref;
+  const albums = managed ? published.map(album => ({
+    ...album, href: '/gallery/' + album.slug + '/', cover: galleryPhotoUrl(album.slug, album.cover, 'thumb'),
+  })) : homeGalleries.albums;
   if (!archiveHref || !albums.length) return null;
   const labels = copy[locale] ?? copy[site.defaultLocale] ?? copy.en;
   const dates = new Intl.DateTimeFormat(locale === 'af' ? 'af-ZA' : 'en-ZA', { dateStyle: 'long', timeZone: 'UTC' });

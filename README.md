@@ -48,19 +48,40 @@ The shared core applies keys to navigation, page headings and intros, CMS blocks
 
 The template uses Core's `ChurchLocaleProvider` and `ChurchLanguageSwitcher`. The configured default locale is rendered first for hydration, then a visitor's saved choice is restored across page navigation. Custom React components can read and change that same choice with `useChurchLocale()`.
 
-## Optional homepage photo galleries
+## Optional galleries
 
-In `src/data/home-galleries.js`, set `archiveHref` to the church's existing
-gallery archive and add its public albums to `albums`. Each entry takes
-`href`, `cover` (a thumbnail URL), `date` (ISO `YYYY-MM-DD`), and a
-localized `title` such as `{ af: 'Jeugsabbat', en: 'Youth Sabbath' }`.
-The homepage sorts newest first, renders three cards per desktop row, and shows
-**Load More** and **All Galleries** beneath the cards. Set the visibility key
-`home.photo-galleries` to `false` to hide it.
+The starter hides galleries until configured. It uses Core's paged homepage
+grid, photo viewer, video player and shared editor layout. A church can choose:
 
-The starter ships with no albums, so the section is hidden until configured.
-This config displays public galleries only; it does not create the archive,
-upload media or replace a church's existing publishing tools.
+- **Use an existing archive:** set `archiveHref` and add public album summaries
+  in `src/data/home-galleries.js` (each has `href`, `cover`, ISO `date`,
+  and bilingual `title`). The homepage starts with three albums and adds
+  three per **Load More** click. **All Galleries** opens the archive.
+- **Manage albums in the starter:** set `managed: true` in the same file.
+  Reserve `/gallery/` for the built-in archive. Keep the CMS R2 bucket private
+  and protect both `/admin*` and `/api/cms/*` with the configured Cloudflare
+  Access application. Keep the published `/gallery/*` and `/media/gallery/*`
+  routes public; their Worker checks the published snapshot before serving any
+  media. Use site-specific R2 buckets and Access settings in each environment.
+
+For managed uploads, add these binding keys at the top level of Wrangler
+configuration (and separately under any named environments):
+
+```json
+{
+  "images": { "binding": "IMAGES" },
+  "media": { "binding": "MEDIA" }
+}
+```
+
+Use **Gallery editor** in `/admin/`: enter the date and both titles, save a draft,
+upload media, choose a cover photo, then publish. Save, Publish and Delete are
+immediately above the upload area. JPEG/PNG are limited to 5 MiB each. MP4s are
+limited to 180 seconds and 25 MiB; Cloudflare Media downsamples them to fit
+960×540 and stores up to three playable parts for longer clips. Media
+Transformations may incur Cloudflare usage charges; verify the plan before
+enabling them. Nothing is published automatically.
+Set `home.photo-galleries: false` under visibility to hide only the homepage section.
 
 ## Newsletter signup
 

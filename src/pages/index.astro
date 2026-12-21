@@ -6,5 +6,6 @@ import { DEFAULT_PAGES } from '../data/default-pages.js';
 ---
 <Layout title={site.name.en}>
   <div id="app"><ChurchApp initialPages={DEFAULT_PAGES} initialSlug="home" initialLoaded={true} /></div>
+<script is:inline type="application/json" id="cms-root-end">{}</script>
 </Layout>
 <script>import '../client/hydrate.js';</script>
