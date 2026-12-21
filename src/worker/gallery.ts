@@ -1,5 +1,5 @@
 import { galleryText } from '@cloudkid-labs/sda-church-site-core/gallery-editor';
-import { imageSize, sniffImage, stripImageMetadata } from '../lib/galleryImage';
+import { imageSize, sniffImage, stripImageMetadata } from '@cloudkid-labs/sda-church-site-core/image-metadata';
 import { galleryVideoResponse, storeOptimizedGalleryVideo, readGalleryVideoUpload, MAX_GALLERY_VIDEOS, type GalleryMediaBinding } from '@cloudkid-labs/sda-church-site-core/gallery-video';
 import { isValidSlug, isIsoDate } from '../lib/galleryValidation';
 import {
