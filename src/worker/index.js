@@ -6,6 +6,7 @@ import { localize } from '@cloudkid-labs/sda-church-site-core';
 import { ChurchApp } from '../components/ChurchApp.jsx';
 import { DEFAULT_PAGES } from '../data/default-pages.js';
 import { site } from '../site-config.js';
+import { embedCmsSnapshot } from '../lib/cms-snapshot.js';
 import { handleNewsletter } from './newsletter.js';
 import { homeGalleries } from '../data/home-galleries.js';
 import { publicGalleryList, publishedGallery, serveGalleryPhoto, serveGalleryVideo,
@@ -95,10 +96,6 @@ function slugForPath(pathname) {
   return parts[0] ?? 'home';
 }
 
-function serialize(value) {
-  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
-}
-
 async function notFound(url, env, request) {
   const response = await env.ASSETS.fetch(new Request(new URL('/404.html', url), request));
   return new Response(response.body, { status: 404, headers: response.headers });
@@ -135,7 +132,7 @@ async function renderPage(request, env) {
     publishedGalleries,
     galleryPayload,
   }));
-  const snapshot = serialize({ pages, slug, publishedGalleries, galleryPayload });
+  const snapshot = embedCmsSnapshot({ pages, slug, publishedGalleries, galleryPayload });
   const title = localize(galleryPayload?.gallery?.title ?? (galleryPayload ? {af:'Fotogalery',en:'Photo gallery'} : page.title), site.defaultLocale, site.defaultLocale);
   const canonical = new URL(url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`, site.url || url.origin).href;
   let html = await htmlResponse.text();
@@ -144,7 +141,7 @@ async function renderPage(request, env) {
   html = html.replace(app, (_match, open, close) => `${open}${rendered}${close}`);
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
   html = html.replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
-  html = html.replace('</head>', `<script>window.__SDA_CMS_SNAPSHOT__=${snapshot};</script></head>`);
+  html = html.replace('</head>', () => `${snapshot}</head>`);
   const headers = new Headers(htmlResponse.headers);
   headers.set('content-type', 'text/html; charset=utf-8');
   for (const field of ['etag', 'last-modified', 'content-length', 'content-encoding']) headers.delete(field);

@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+      smoke:
+        description: 'Check the homepage at PUBLIC_SITE_URL after deployment'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,3 +43,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+      - name: Smoke-check public homepage
+        if: inputs.smoke
+        run: node scripts/release.mjs smoke "$PUBLIC_SITE_URL"
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}

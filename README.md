@@ -134,3 +134,42 @@ with your configured sender and recipient. For Brevo, map `text` to
 `textContent` and `html` to `htmlContent`. The email uses hosted images,
 not inline MIME parts or separate files; the guide links remain usable if
 an email client blocks remote images.
+
+## Optional release checks
+
+The build checks that Astro generated an HTML homepage. The manual deploy also
+offers an optional **smoke** check against the configured `PUBLIC_SITE_URL`.
+It checks the homepage without signing in, following redirects or submitting
+anything. It is off by default; no church is switched to a new release gate.
+
+For an existing site, adopt `scripts/release.mjs` and the
+`scripts/release/checks.mjs` helper with `parse5` as a development dependency.
+Configure reviewed, same-origin GET assertions for your environment, for example:
+
+```json
+{
+  "smoke": [
+    { "path": "/", "status": 200, "contentType": "text/html" },
+    { "path": "/api/health", "status": 200, "contentType": "application/json", "version": "1.2.3" }
+  ]
+}
+```
+
+Run `node scripts/release.mjs smoke "$PUBLIC_SITE_URL" config.json`. Match the
+health response/version and the anonymous route statuses to the actual site;
+do not use a production URL for a devtest check. This helper does not load auth
+tokens, replace existing deep smoke tests, or relax a blocked response to a pass.
+
+To opt into CSP generation, add exactly one indented
+`# CSP-PLACEHOLDER` line under `/*` in `public/_headers` and pass a config
+containing `csp.directives` (ordered directive names with arrays of source
+tokens, including `script-src`) to `node scripts/release.mjs build config.json`
+after Astro builds. The helper copies the exact source policy and adds the
+built inline script hashes (also to `script-src-elem` when configured); it does
+not choose allowed hosts, relax headers, or
+change indexing rules. On sites with an existing CSP generator, compare old and
+new generated headers for devtest and production builds before switching the
+wrapper. Compare effective CSP and preview indexing behavior in devtest first,
+then run both old and new liveness checks before replacing the production gate.
+Keep all zone bindings, route/host settings, CSP source allowances and auth rules
+in the site.
