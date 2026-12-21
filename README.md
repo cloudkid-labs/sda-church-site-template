@@ -48,6 +48,20 @@ The shared core applies keys to navigation, page headings and intros, CMS blocks
 
 The template uses Core's `ChurchLocaleProvider` and `ChurchLanguageSwitcher`. The configured default locale is rendered first for hydration, then a visitor's saved choice is restored across page navigation. Custom React components can read and change that same choice with `useChurchLocale()`.
 
+## Optional homepage photo galleries
+
+In `src/data/home-galleries.js`, set `archiveHref` to the church's existing
+gallery archive and add its public albums to `albums`. Each entry takes
+`href`, `cover` (a thumbnail URL), `date` (ISO `YYYY-MM-DD`), and a
+localized `title` such as `{ af: 'Jeugsabbat', en: 'Youth Sabbath' }`.
+The homepage sorts newest first, renders three cards per desktop row, and shows
+**Load More** and **All Galleries** beneath the cards. Set the visibility key
+`home.photo-galleries` to `false` to hide it.
+
+The starter ships with no albums, so the section is hidden until configured.
+This config displays public galleries only; it does not create the archive,
+upload media or replace a church's existing publishing tools.
+
 ## Newsletter signup
 
 Core's `CmsPage` renders the configurable newsletter form on the home page when `site.newsletter.enabled` is true. The starter leaves it disabled. To enable it, update `src/site.json` with the public Turnstile site key and the church's localized copy. Add a working privacy policy route and set `privacyHref`.
