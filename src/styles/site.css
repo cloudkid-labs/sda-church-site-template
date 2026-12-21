@@ -17,3 +17,13 @@ body { margin:0; }
 .cms-block-editor { margin:1rem 0; padding:1rem; border:1px solid #ccd2d6; border-radius:.75rem; background:#fff; }
 .cms-card-editor { margin:1rem 0; padding:1rem; border-left:3px solid var(--sda-accent); background:#f7f4ee; }
 .cms-editor__actions { position:sticky; bottom:0; padding:1rem 0; background:var(--sda-surface); }
+.template-gallery-editor { display:grid; gap:.85rem; padding:1rem; border:1px solid #ccd2d6; border-radius:.75rem; background:var(--sda-surface,#fff); }
+.template-gallery-editor fieldset { min-width:0; margin:.6rem 0; padding:.7rem; border:1px solid #ccd2d6; border-radius:.5rem; }
+.template-gallery-editor label { display:grid; align-items:start; gap:.3rem; margin:.5rem 0; }
+.template-gallery-input { box-sizing:border-box; padding:.55rem; max-width:100%; border:1px solid #9aa7b2; border-radius:.4rem; }
+.template-gallery-action-row { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.template-gallery-editor button:disabled { opacity:.55; cursor:default; }
+.template-gallery-editor .template-gallery-danger { color:#902f1e; }
+.template-gallery-drop { position:relative; display:grid; justify-items:center; gap:.5rem; padding:1rem; border:2px dashed #9aa7b2; border-radius:.6rem; }
+.template-gallery-file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.template-gallery-thumb { display:block; max-width:100%; max-height:9rem; object-fit:contain; }
