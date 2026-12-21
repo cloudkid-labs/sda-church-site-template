@@ -31,7 +31,7 @@ function policies(policy, hashes) {
         values.some(v => typeof v !== 'string' || !v || /[;\s\x00-\x1f\x7f]/.test(v))) {
       throw new Error(`Invalid CSP directive: ${name}`);
     }
-    const sources = name === 'script-src' ? [...new Set([...values, ...hashes])] : values;
+    const sources = ['script-src', 'script-src-elem'].includes(name) ? [...new Set([...values, ...hashes])] : values;
     return [name, ...sources].join(' ');
   }).join('; ');
 }
@@ -82,6 +82,32 @@ function cleanOrigin(value) {
   return url;
 }
 
+const MAX_HEALTH_BYTES = 16 * 1024;
+
+async function healthJson(response) {
+  const tooLarge = () => new Error(`health JSON exceeds ${MAX_HEALTH_BYTES} bytes`);
+  if (Number(response.headers.get('Content-Length')) > MAX_HEALTH_BYTES) throw tooLarge();
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('missing health JSON response body');
+  const decoder = new TextDecoder();
+  let length = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(text + decoder.decode());
+      length += value.byteLength;
+      if (length > MAX_HEALTH_BYTES) {
+        await reader.cancel();
+        throw tooLarge();
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function smoke(origin, checks, { fetcher = fetch } = {}) {
   const base = cleanOrigin(origin);
   if (!Array.isArray(checks) || !checks.length || checks.length > 20) throw new Error('Configure from 1 to 20 smoke checks');
@@ -105,7 +131,7 @@ export async function smoke(origin, checks, { fetcher = fetch } = {}) {
       }
       try {
         if (version !== undefined && response.status === status) {
-          if ((await response.json())?.version !== version) errors.push(`expected health version ${version}`);
+          if ((await healthJson(response))?.version !== version) errors.push(`expected health version ${version}`);
         }
       } finally {
         if (response.body && !response.bodyUsed) await response.body.cancel();

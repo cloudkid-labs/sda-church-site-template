@@ -63,3 +63,21 @@ test('smoke checks explicit status, headers, content type and deployed version',
   const stale = await smoke('https://example.test', [{ path: '/api/health', version: '9.9.9' }], { fetcher });
   assert.equal(stale[0].ok, false);
 });
+
+test('script-src-elem also gets hashes, and chunked health JSON is bounded', async () => {
+  const h = hash('run()');
+  const out = withGeneratedCsp(sample, { ...directives, 'script-src-elem': ["'self'"] }, [h]);
+  assert.ok(out.includes(`script-src-elem 'self' ${h}`));
+  let cancelled = false;
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(12_000));
+      controller.enqueue(new Uint8Array(8_000));
+    },
+    cancel() { cancelled = true; },
+  }));
+  const [result] = await smoke('https://example.test', [{ path: '/api/health', version: '1.2.3' }], { fetcher: async () => response });
+  assert.equal(result.ok, false);
+  assert.match(result.errors[0], /health JSON exceeds 16384 bytes/);
+  assert.equal(cancelled, true);
+});

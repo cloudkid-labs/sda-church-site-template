@@ -165,7 +165,8 @@ To opt into CSP generation, add exactly one indented
 containing `csp.directives` (ordered directive names with arrays of source
 tokens, including `script-src`) to `node scripts/release.mjs build config.json`
 after Astro builds. The helper copies the exact source policy and adds the
-built inline script hashes; it does not choose allowed hosts, relax headers, or
+built inline script hashes (also to `script-src-elem` when configured); it does
+not choose allowed hosts, relax headers, or
 change indexing rules. On sites with an existing CSP generator, compare old and
 new generated headers for devtest and production builds before switching the
 wrapper. Compare effective CSP and preview indexing behavior in devtest first,
