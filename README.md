@@ -173,3 +173,7 @@ wrapper. Compare effective CSP and preview indexing behavior in devtest first,
 then run both old and new liveness checks before replacing the production gate.
 Keep all zone bindings, route/host settings, CSP source allowances and auth rules
 in the site.
+
+## Optional authenticated Board Mail integration
+
+This starter does not provision mailboxes or a members login. When a church adds Board Mail, use the shared `@cloudkid-labs/sda-church-site-core/board-mail` policy module. Verify the session on every route, require the existing mailbox send permission (not CMS admin access), restrict mutations to the same mailbox and preserve protected identities. Both Trash and Restore require same-origin mutation requests; permanent deletion requires a visible record already in Trash and explicit confirmation. After a successful mutation, remove the affected row from the on-screen Trash list and refresh its data. Test the normal and denied paths with synthetic mail in a separate test bucket; never test permanent deletion against real messages.
